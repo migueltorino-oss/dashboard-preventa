@@ -149,6 +149,9 @@ const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 
 let L = '1';
 try { const g = localStorage.getItem('lista'); if (g && D.pr[g]) L = g; } catch (e) {}
+// link fijo por lista: ?lista=2 abre esa lista y oculta el selector (para pasar a los clientes de esa lista)
+const LFIJA = (() => { const m = location.search.match(/[?&]lista=(\d)/); return m && D.pr[m[1]] && Object.keys(D.pr[m[1]]).length ? m[1] : ''; })();
+if (LFIJA) L = LFIJA;
 
 // --- indices ---
 const ART = {}; D.arts.forEach(a => ART[a[0]] = a);
@@ -199,11 +202,12 @@ const dot = p => `<i class="dot" style="background:#${D.prov[p].c}"></i>`;
 
 // --- selector de lista ---
 function pintarListas() {
+  if (LFIJA) { $('#listas').innerHTML = `<button type="button" aria-pressed="true" disabled>Lista ${L}</button>`; return; }
   $('#listas').innerHTML = Object.keys(D.pr).filter(l => Object.keys(D.pr[l]).length).map(l =>
     `<button type="button" data-l="${l}" aria-pressed="${l === L}">Lista ${l}<small>${D.clientes[l] ? miles(D.clientes[l]) + ' clientes' : ''}</small></button>`).join('');
 }
 $('#listas').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || LFIJA) return;
   L = b.dataset.l; try { localStorage.setItem('lista', L); } catch (e) {}
   pintarListas(); render();
 });
